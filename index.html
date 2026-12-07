@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>String Detectives</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;font-family:'Fredoka',sans-serif;margin:0;padding:0}
+body{background:linear-gradient(180deg,#4AA8FF,#1E6BFF);min-height:100vh;color:white;text-align:center;padding:14px}
+.card{background:linear-gradient(180deg,#FFD93D,#FF9F1C);color:#000;border:4px solid #000;border-radius:28px;padding:18px;margin:14px auto;max-width:540px;box-shadow:0 8px 0 #000}
+h1{font-size:40px;text-shadow:3px 3px 0 #000;line-height:1.05}
+h2{font-size:26px;margin:8px 0}
+input,button{font-family:inherit;border:3px solid #000;border-radius:18px;padding:13px;font-size:18px;font-weight:700;width:100%;margin:7px 0}
+button{background:#FFD93D;cursor:pointer;box-shadow:0 5px 0 #000}
+button.green{background:#4ade80} button.red{background:#ff6b6b} button.white{background:white}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:650px;margin:0 auto}
+.opt button{height:95px;font-size:19px;color:white;text-shadow:1px 1px 0 #000}
+.opt button:nth-child(1){background:#e63946} .opt button:nth-child(2){background:#4361ee}
+.opt button:nth-child(3){background:#f77f00} .opt button:nth-child(4){background:#2a9d8f}
+.opt button:disabled{opacity:.6}
+.badge{display:inline-block;background:#fff;color:#000;border:3px solid #000;border-radius:20px;padding:6px 14px;font-weight:700;margin:4px}
+.hidden{display:none}
+.topbar{display:flex;justify-content:space-between;flex-wrap:wrap;max-width:720px;margin:0 auto}
+table{width:100%;background:white;color:black;border-radius:16px;overflow:hidden;border:3px solid #000}
+td,th{padding:10px;border-bottom:1px solid #ddd;font-size:15px}
+.progress{height:16px;background:white;border:3px solid #000;border-radius:20px;overflow:hidden;max-width:600px;margin:10px auto}
+.progress div{height:100%;background:#ff006e;width:100%;transition:width 1s linear}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:16px 0}
+.podium div{background:#FFD93D;color:#000;border:3px solid #000;border-radius:16px 16px 0 0;padding:10px;width:110px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="joinScreen">
+  <h1>STRING<br>DETECTIVES</h1>
+  <p>GAME TIMEEEE!!! • 10 SEC PER QUESTION</p>
+  <div class="card">
+    <h2>ENTER YOUR PIN</h2>
+    <input id="pinInput" type="number" min="1" max="70" placeholder="Enter PIN - Ex: 10">
+    <input id="nameInput" placeholder="Your Name">
+    <button id="joinBtn">JOIN GAME 🚀</button>
+    <button class="white" id="hostBtn">I AM HOST 👑</button>
+    <p style="font-size:13px">PIN must be 1 to 70 only</p>
+  </div>
+  <div class="card" style="background:white">
+    <b>🌳 TEAM TREES</b> — PIN 1 to 20<br>
+    <b>📊 TEAM GRAPHS</b> — PIN 21 to 40<br>
+    <b>🧩 TEAM ARRAYS</b> — PIN 41+<br>
+    <small>10 Seconds • Faster = More Points! Max 1000 pts</small>
+  </div>
+  <p id="joinError" style="color:yellow;font-weight:700"></p>
+  <p style="font-size:12px">✅ LIVE MODE - Multi Device ON</p>
+</div>
+
+<div id="hostLogin" class="hidden">
+  <h1>HOST LOGIN 👑</h1>
+  <div class="card">
+    <input id="hostPass" type="password" placeholder="Host Password">
+    <button id="hostLoginBtn">LOGIN AS HOST</button>
+    <button class="white" onclick="location.reload()">BACK</button>
+  </div>
+</div>
+
+<div id="lobbyScreen" class="hidden">
+  <h1 id="lobbyTeam">WAITING...</h1>
+  <div class="card"><h2 id="lobbyText">Hi!</h2><p>Your PIN: <b id="lobbyPin"></b> | Team: <b id="lobbyTeam2"></b></p><p>Score: <b id="myScore">0</b></p></div>
+  <div class="card" style="background:white"><h2>Want to Change Team?</h2><input id="newPinInput" type="number" min="1" max="70" placeholder="Enter New PIN - Ex: 10"><button id="changePinBtn">CHANGE PIN / TEAM 🔄</button></div>
+  <div id="playerList"></div><p>Waiting for Host to START...</p>
+</div>
+
+<div id="hostScreen" class="hidden">
+  <h1>HOST PANEL 👑</h1>
+  <p>Host does NOT answer. Host only controls game.</p>
+  <div class="card"><button class="green" id="startBtn">▶ START GAME</button><button id="nextBtn">⏭ NEXT QUESTION</button><button id="leaderBtn">🏆 SHOW LEADERBOARD</button><button class="red" id="restartBtn">🔄 RESTART GAME</button></div>
+  <h2>PLAYERS LIVE</h2><div id="hostPlayerList"></div><h2>🔴 LIVE SCORES</h2><div id="hostScores"></div>
+  <div class="card" style="background:white"><h2>Current Question Preview (Host Only)</h2><p id="hostQPreview">Press START to see Q1</p></div>
+</div>
+
+<div id="quizScreen" class="hidden">
+  <div class="topbar"><span class="badge" id="qCount">Q 1/15</span><span class="badge" id="myTeamBadge">TEAM</span><span class="badge">Score: <span id="quizScore">0</span></span></div>
+  <div class="progress"><div id="timerBar"></div></div>
+  <h2 style="font-size:30px;margin:14px 0" id="qText">Question?</h2>
+  <p>⏰ <span id="timer">10</span>s left • Faster = More Points!</p>
+  <div class="opt" id="options"></div>
+  <p id="qFeedback" style="font-size:22px;font-weight:700;margin-top:14px"></p>
+</div>
+
+<div id="leaderScreen" class="hidden">
+  <h1>🏆 LEADERBOARD 🏆</h1>
+  <div class="podium"><div id="pod2" style="height:90px">2nd</div><div id="pod1" style="height:140px">👑 1st</div><div id="pod3" style="height:70px">3rd</div></div>
+  <div class="card"><h2 id="winnerText">TEAM ___ WINS!</h2><p id="teamScores"></p></div>
+  <div id="leaderTable"></div>
+  <button onclick="location.reload()" style="max-width:400px">PLAY AGAIN</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, set, onValue, update, remove, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+// YOUR FIREBASE CONFIG - ALREADY PASTED
+const firebaseConfig = {
+  apiKey: "AIzaSyD_pZ09A_5ESTTVRPeS8ERL2x1F7cgbMs",
+  authDomain: "string-detectives.firebaseapp.com",
+  databaseURL: "https://string-detectives-default-rtdb.firebaseio.com",
+  projectId: "string-detectives",
+  storageBucket: "string-detectives.firebasestorage.app",
+  messagingSenderId: "1072366250661",
+  appId: "1:1072366250661:web:48764b64a7ecd60c23b4c"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const ROOM="rooms/JAVA1"; const HOST_PASS="imbanana"; const TOTAL_TIME=10;
+let myId="p_"+Math.floor(Math.random()*1000000); let myTeam="", myName="", myPin=0, myScore=0, isHost=false, currentQ=0, answered=false, qStartTime=Date.now(), timerInt;
+const QUESTIONS=[
+{q:"What does \"Hello\".length() return?",o:["4","5","6","0"],a:1},
+{q:"What does \"Hello\".charAt(1) return?",o:["H","e","l","o"],a:1},
+{q:"What does \"hello\".toUpperCase() return?",o:["HELLO","hello","Hello","HeLLo"],a:0},
+{q:"What does \"HELLO\".toLowerCase() return?",o:["HELLO","hello","Hello","hELLO"],a:1},
+{q:"Which method removes spaces from start & end?",o:["trim()","replace()","equals()","length()"],a:0},
+{q:"Which method joins two strings?",o:["concat()","join()","add()","combine()"],a:0},
+{q:"Which checks if strings have same content?",o:["==","equals()","compareTo()","indexOf()"],a:1},
+{q:"What does \"Hello\".indexOf('H') return?",o:["0","1","2","-1"],a:0},
+{q:"What does \"Apple\".compareTo(\"Banana\") return?",o:["-1","0","1","2"],a:0},
+{q:"What does \"Java\".compareTo(\"Java\") return?",o:["1","-1","0","2"],a:2},
+{q:"What does \"Hello\".indexOf('y') return?",o:["1","0","4","-1"],a:3},
+{q:"What does \"Hello\".replace('l','p') return?",o:["Heppo","Hello","Hepo","Hppo"],a:0},
+{q:"equals() vs == difference?",o:["equals checks content, == checks address","Both same","equals checks address","== checks length"],a:0},
+{q:"What does \"  Hello  \".trim() return?",o:["\"  Hello  \"","Hello","\" Hello\"","\"Hello  \""],a:1},
+{q:"What does \"Hello\".concat(\" World\") return?",o:["HelloWorld","Hello World","Hello","World Hello"],a:1}
+];
+function getTeam(pin){ if(pin>=1&&pin<=20) return "TEAM TREES 🌳"; if(pin>=21&&pin<=40) return "TEAM GRAPHS 📊"; return "TEAM ARRAYS 🧩"; }
+function validPin(p){ return Number.isInteger(p) && p>=1 && p<=70; }
+document.getElementById('joinBtn').addEventListener('click', joinGame);
+document.getElementById('hostBtn').addEventListener('click', ()=>{ document.getElementById('joinScreen').classList.add('hidden'); document.getElementById('hostLogin').classList.remove('hidden'); });
+document.getElementById('hostLoginBtn').addEventListener('click', hostLogin);
+document.getElementById('changePinBtn').addEventListener('click', changePin);
+document.getElementById('startBtn').addEventListener('click', startGame);
+document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+document.getElementById('leaderBtn').addEventListener('click', showLeaderboard);
+document.getElementById('restartBtn').addEventListener('click', restartGame);
+async function joinGame(){
+  myPin=parseInt(document.getElementById('pinInput').value); myName=document.getElementById('nameInput').value.trim()||"Player";
+  if(!validPin(myPin)){ document.getElementById('joinError').innerText="❌ PIN must be 1 to 70 only! Example: 10"; return; }
+  document.getElementById('joinError').innerText=""; myTeam=getTeam(myPin);
+  await set(ref(db, ROOM+"/players/"+myId),{name:myName,pin:myPin,team:myTeam,score:0});
+  document.getElementById('joinScreen').classList.add('hidden'); document.getElementById('lobbyScreen').classList.remove('hidden'); updateLobbyUI(); listenGame();
+}
+function updateLobbyUI(){ document.getElementById('lobbyTeam').innerText="YOU ARE IN "+myTeam; document.getElementById('lobbyText').innerText="Hi "+myName+"!"; document.getElementById('lobbyPin').innerText=myPin; document.getElementById('lobbyTeam2').innerText=myTeam; document.getElementById('myScore').innerText=myScore; }
+async function changePin(){ let np=parseInt(document.getElementById('newPinInput').value); if(!validPin(np)){ alert("PIN must be 1 to 70 only! Example: 10"); return; } myPin=np; myTeam=getTeam(np); await update(ref(db, ROOM+"/players/"+myId),{pin:myPin,team:myTeam}); updateLobbyUI(); alert("Changed! Now you are in "+myTeam); }
+function hostLogin(){ if(document.getElementById('hostPass').value===HOST_PASS){ isHost=true; document.getElementById('hostLogin').classList.add('hidden'); document.getElementById('hostScreen').classList.remove('hidden'); listenHost(); onValue(ref(db, ROOM+"/game"),(s)=>{ let g=s.val(); if(g&&g.status==="playing") document.getElementById('hostQPreview').innerText="Q"+(g.qIndex+1)+": "+QUESTIONS[g.qIndex].q; }); } else alert("Wrong password! Password is imbanana"); }
+async function startGame(){ await set(ref(db, ROOM+"/game"),{status:"playing",qIndex:0,qStart:Date.now()}); }
+async function nextQuestion(){ let s=await get(ref(db, ROOM+"/game")); let n=(s.val()?.qIndex||0)+1; if(n>=QUESTIONS.length) await update(ref(db, ROOM+"/game"),{status:"leaderboard"}); else await update(ref(db, ROOM+"/game"),{qIndex:n,qStart:Date.now()}); }
+async function showLeaderboard(){ await update(ref(db, ROOM+"/game"),{status:"leaderboard"}); }
+async function restartGame(){ await set(ref(db, ROOM+"/game"),{status:"waiting",qIndex:0}); await remove(ref(db, ROOM+"/players")); alert("Restarted!"); location.reload(); }
+async function kickPlayer(id){ if(!confirm("Kick this player?")) return; await remove(ref(db, ROOM+"/players/"+id)); }
+window.kickPlayer=kickPlayer;
+function listenGame(){
+  onValue(ref(db, ROOM+"/game"),(snap)=>{ let g=snap.val(); if(!g) return; if(g.status==="playing"){ document.getElementById('lobbyScreen').classList.add('hidden'); document.getElementById('leaderScreen').classList.add('hidden'); document.getElementById('quizScreen').classList.remove('hidden'); qStartTime=g.qStart||Date.now(); showQ(g.qIndex); } else if(g.status==="leaderboard"){ document.getElementById('quizScreen').classList.add('hidden'); document.getElementById('lobbyScreen').classList.add('hidden'); document.getElementById('leaderScreen').classList.remove('hidden'); loadLeader(); } else if(g.status==="waiting"){ document.getElementById('quizScreen').classList.add('hidden'); document.getElementById('leaderScreen').classList.add('hidden'); document.getElementById('lobbyScreen').classList.remove('hidden'); } });
+  onValue(ref(db, ROOM+"/players/"+myId),(s)=>{ if(s.val()){ myScore=s.val().score; myTeam=s.val().team; myPin=s.val().pin; document.getElementById('myScore').innerText=myScore; document.getElementById('quizScore').innerText=myScore; updateLobbyUI(); }});
+  onValue(ref(db, ROOM+"/players"),(s)=>{ let v=s.val()||{}; let html="<div class='card' style='background:white'>"; Object.values(v).forEach(p=>{html+=` ${p.team} - ${p.name} : ${p.score} pts<br>`}); html+="</div>"; document.getElementById('playerList').innerHTML=html; });
+}
+function listenHost(){ onValue(ref(db, ROOM+"/players"),(s)=>{ let v=s.val()||{}; let h="", sc=""; Object.entries(v).forEach(([id,p])=>{ h+=`<div class='card' style='background:white;padding:10px'>${p.name} - ${p.team} - ${p.score} pts <button class='red' onclick="kickPlayer('${id}')">KICK</button></div>`; sc+=`${p.team} ${p.name}: ${p.score}<br>`; }); document.getElementById('hostPlayerList').innerHTML=h; document.getElementById('hostScores').innerHTML="<div class='card' style='background:white'>"+(sc||"No players yet")+"</div>"; }); }
+function showQ(i){ currentQ=i; answered=false; let qq=QUESTIONS[i]; document.getElementById('qCount').innerText=`Q ${i+1}/15`; document.getElementById('myTeamBadge').innerText=myTeam; document.getElementById('qText').innerText=qq.q; document.getElementById('qFeedback').innerText=""; let box=document.getElementById('options'); box.innerHTML=""; qq.o.forEach((opt,idx)=>{ let b=document.createElement('button'); b.innerText=opt; b.onclick=()=>answer(idx,b); box.appendChild(b); }); let t=TOTAL_TIME; document.getElementById('timer').innerText=t; document.getElementById('timerBar').style.width="100%"; clearInterval(timerInt); timerInt=setInterval(()=>{t--; if(t<0)t=0; document.getElementById('timer').innerText=t; document.getElementById('timerBar').style.width=(t/TOTAL_TIME*100)+"%"; if(t<=0) clearInterval(timerInt);},1000); }
+async function answer(idx,btn){ if(answered) return; answered=true; document.querySelectorAll('#options button').forEach(b=>b.disabled=true); let elapsed=(Date.now()-qStartTime)/1000; let correct=idx===QUESTIONS[currentQ].a; if(correct){ let pts=Math.max(200, Math.round(1000 - (elapsed/TOTAL_TIME)*800)); myScore+=pts; await update(ref(db, ROOM+"/players/"+myId),{score:myScore}); document.getElementById('qFeedback').innerText=`✅ CORRECT! +${pts} pts (${elapsed.toFixed(1)}s)`; document.getElementById('quizScore').innerText=myScore; btn.style.border="5px solid #00ff00"; } else { document.getElementById('qFeedback').innerText="❌ WRONG! +0 | Correct was: "+QUESTIONS[currentQ].o[QUESTIONS[currentQ].a]; btn.style.border="5px solid red"; } }
+async function loadLeader(){ let s=await get(ref(db, ROOM+"/players")); let v=s.val()||{}; let teams={"TEAM TREES 🌳":0,"TEAM GRAPHS 📊":0,"TEAM ARRAYS 🧩":0}; let list=Object.values(v).sort((a,b)=>b.score-a.score); list.forEach(p=>{ if(teams[p.team]!==undefined) teams[p.team]+=p.score; }); let sorted=Object.entries(teams).sort((a,b)=>b[1]-a[1]); document.getElementById('winnerText').innerText=sorted[0][0]+" WINS! 🏆"; document.getElementById('teamScores').innerHTML=`Trees: ${teams["TEAM TREES 🌳"]} | Graphs: ${teams["TEAM GRAPHS 📊"]} | Arrays: ${teams["TEAM ARRAYS 🧩"]}`; document.getElementById('pod1').innerHTML="👑 1st<br>"+sorted[0][0]+"<br>"+sorted[0][1]; document.getElementById('pod2').innerHTML="2nd<br>"+sorted[1][0]+"<br>"+sorted[1][1]; document.getElementById('pod3').innerHTML="3rd<br>"+sorted[2][0]+"<br>"+sorted[2][1]; let html="<table><tr><th>Player</th><th>Team</th><th>Score</th></tr>"; list.forEach(p=>{html+=`<tr><td>${p.name}</td><td>${p.team}</td><td>${p.score}</td></tr>`}); html+="</table>"; document.getElementById('leaderTable').innerHTML=html; }
+</script>
+</body>
+</html>
