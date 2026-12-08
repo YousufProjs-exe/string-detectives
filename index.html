@@ -145,6 +145,7 @@ async function joinGame(){
   await set(ref(db, ROOM+"/players/"+myId),{name:myName,pin:myPin,team:myTeam,score:0});
   document.getElementById('joinScreen').classList.add('hidden'); document.getElementById('lobbyScreen').classList.remove('hidden'); updateLobbyUI(); listenGame();
 }
+console.log("Game initialized.");
 function updateLobbyUI(){ document.getElementById('lobbyTeam').innerText="YOU ARE IN "+myTeam; document.getElementById('lobbyText').innerText="Hi "+myName+"!"; document.getElementById('lobbyPin').innerText=myPin; document.getElementById('lobbyTeam2').innerText=myTeam; document.getElementById('myScore').innerText=myScore; }
 async function changePin(){ let np=parseInt(document.getElementById('newPinInput').value); if(!validPin(np)){ alert("PIN must be 1 to 70 only! Example: 10"); return; } myPin=np; myTeam=getTeam(np); await update(ref(db, ROOM+"/players/"+myId),{pin:myPin,team:myTeam}); updateLobbyUI(); alert("Changed! Now you are in "+myTeam); }
 function hostLogin(){ if(document.getElementById('hostPass').value===HOST_PASS){ isHost=true; document.getElementById('hostLogin').classList.add('hidden'); document.getElementById('hostScreen').classList.remove('hidden'); listenHost(); onValue(ref(db, ROOM+"/game"),(s)=>{ let g=s.val(); if(g&&g.status==="playing") document.getElementById('hostQPreview').innerText="Q"+(g.qIndex+1)+": "+QUESTIONS[g.qIndex].q; }); } else alert("Wrong password!"); }
