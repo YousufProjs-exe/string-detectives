@@ -50,7 +50,7 @@ td,th{padding:10px;border-bottom:1px solid #ddd;font-size:15px}
     <small>10 Seconds • Faster = More Points! Max 1000 pts</small>
   </div>
   <p id="joinError" style="color:yellow;font-weight:700"></p>
-  <p style="font-size:12px">✅ LIVE MODE - Multi Device ON</p>
+  <p style="font-size:12px">Ace the quiz</p>
 </div>
 
 <div id="hostLogin" class="hidden">
@@ -147,7 +147,7 @@ async function joinGame(){
 }
 function updateLobbyUI(){ document.getElementById('lobbyTeam').innerText="YOU ARE IN "+myTeam; document.getElementById('lobbyText').innerText="Hi "+myName+"!"; document.getElementById('lobbyPin').innerText=myPin; document.getElementById('lobbyTeam2').innerText=myTeam; document.getElementById('myScore').innerText=myScore; }
 async function changePin(){ let np=parseInt(document.getElementById('newPinInput').value); if(!validPin(np)){ alert("PIN must be 1 to 70 only! Example: 10"); return; } myPin=np; myTeam=getTeam(np); await update(ref(db, ROOM+"/players/"+myId),{pin:myPin,team:myTeam}); updateLobbyUI(); alert("Changed! Now you are in "+myTeam); }
-function hostLogin(){ if(document.getElementById('hostPass').value===HOST_PASS){ isHost=true; document.getElementById('hostLogin').classList.add('hidden'); document.getElementById('hostScreen').classList.remove('hidden'); listenHost(); onValue(ref(db, ROOM+"/game"),(s)=>{ let g=s.val(); if(g&&g.status==="playing") document.getElementById('hostQPreview').innerText="Q"+(g.qIndex+1)+": "+QUESTIONS[g.qIndex].q; }); } else alert("Wrong password! Password is imbanana"); }
+function hostLogin(){ if(document.getElementById('hostPass').value===HOST_PASS){ isHost=true; document.getElementById('hostLogin').classList.add('hidden'); document.getElementById('hostScreen').classList.remove('hidden'); listenHost(); onValue(ref(db, ROOM+"/game"),(s)=>{ let g=s.val(); if(g&&g.status==="playing") document.getElementById('hostQPreview').innerText="Q"+(g.qIndex+1)+": "+QUESTIONS[g.qIndex].q; }); } else alert("Wrong password!"); }
 async function startGame(){ await set(ref(db, ROOM+"/game"),{status:"playing",qIndex:0,qStart:Date.now()}); }
 async function nextQuestion(){ let s=await get(ref(db, ROOM+"/game")); let n=(s.val()?.qIndex||0)+1; if(n>=QUESTIONS.length) await update(ref(db, ROOM+"/game"),{status:"leaderboard"}); else await update(ref(db, ROOM+"/game"),{qIndex:n,qStart:Date.now()}); }
 async function showLeaderboard(){ await update(ref(db, ROOM+"/game"),{status:"leaderboard"}); }
